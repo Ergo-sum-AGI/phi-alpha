@@ -9,7 +9,7 @@ phi = (1 + np.sqrt(5)) / 2
 # Exact ϕ-α formula (Heyrovska extension)
 alpha_inv_phi = 360 * phi**-2 - 2 * phi**-3 + (3 * phi)**-5
 alpha_phi = 1 / alpha_inv_phi
-print(f"ϕ-α formula: 1/α ≈ {alpha_inv_phi:.6f} (true 1/α={1/alpha:.6f}, error {abs(alpha_inv_phi - 1/alpha)/ (1/alpha) * 100:.8f}%)")
+print(f"ϕ-α formula (Heyrovska extension): 1/α ≈ {alpha_inv_phi:.6f} (true 1/α={1/alpha:.6f}, error {abs(alpha_inv_phi - 1/alpha)/ (1/alpha) * 100:.8f}%)")
 
 # Rydberg series n=1 to 20
 n = np.arange(1, 21)
@@ -29,18 +29,20 @@ f_he = 1420.405751768  # MHz
 f_phi = f_he * phi**-2  # Golden-scaled "sub-harmonic"
 print(f"He hyperfine: 1420 MHz; ϕ-scaled: {f_phi:.3f} MHz (overtone resonance)")
 
-# Plot
-plt.figure(figsize=(8, 5))
-plt.plot(n, E_ryd * 1e-7, 'o-', label='Rydberg Series (x10^{-7})')  # Scaled for view
-plt.plot(n, phi_ryd_fit(n, *popt) * 1e-7, '--', label=f'ϕ-Fit (amp={amp_fit:.3f})')
+# Plot with fallback residuals subplot
+fig, (ax, axins) = plt.subplots(1, 2, figsize=(12, 5))
+ax.plot(n, E_ryd * 1e-7, 'o-', label='Rydberg Series (x10^{-7})')  # Scaled for view
+ax.plot(n, phi_ryd_fit(n, *popt) * 1e-7, '--', label=f'ϕ-Fit (amp={amp_fit:.3f})')
+ax.legend()
+ax.set_title(f'ϕ-Modulated Rydberg: α Tie via 1/α={alpha_inv_phi:.0f}')
+
 residuals = (E_ryd - phi_ryd_fit(n, *popt)) / E_ryd
-plt.inset_axes([0.6, 0.6, 0.35, 0.35])
-plt.plot(n, residuals * 100, 'r.')
-plt.title('Residuals (%)')
-plt.ylabel('Error')
-plt.xlabel('n')
+axins.plot(n, residuals * 100, 'r.')
+axins.set_title('Residuals (%)')
+axins.set_xlabel('n')
+axins.set_ylabel('Error')
+axins.grid(True)
+
 plt.tight_layout()
-plt.legend()
-plt.title(f'ϕ-Modulated Rydberg: α Tie via 1/α={alpha_inv_phi:.0f}')
 plt.savefig('rydberg_phi_fit.png', dpi=300)
 plt.show()
